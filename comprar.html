@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comprar Entrada</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div class="direccion">
+        <p>
+            Ubicanos en: Av. San Martin
+        </p>
+    </div>
+    
+    <div class="cabecera">
+        <h1>
+            <img src="logo/centro cultural mmb.jpeg" alt="logo mmb" class="logo">
+        </h1>
+        <ul class="menu">
+            <li><a href="index.html">Cartelera</a></li>
+            <li><a href="promociones.html">Promociones</a></li>
+            <li><a href="actividades.html">Actividades</a></li>
+            <li><a href="#proximamente">Proximamente</a></li>
+        </ul>
+    </div>
+
+  <div class="formulario">
+    <section class="boleto">
+     
+      <h4 id="titulo-pelicula">Comprar Entrada</h4>
+
+     <form id="form-compra" method="post">
+        <input class="control" type="text" id="nombres" placeholder="Ingrese su nombre" required>
+        <input class="control" type="text" id="apellidos" placeholder="Ingrese su apellido" required>
+        <input class="control" type="email" id="correo" placeholder="Ingrese su correo" required>
+        <input class="control" type="number" id="cantidad" min="1" value= "" placeholder="Ingrese cantidad de entradas" required>
+           <h5 id="precio-unitario"></h5>
+           <h5 id="monto-final"></h5>
+           <h5>Alias: centrocultural.nx </h5>
+           <h5> Comprobante: 3827457496</h5>
+        <input class="boton" type="submit" value="Comprar">
+      </form>
+
+    </section>
+
+  </div>
+
+  <div class="pie">
+    <p>Aimogasta - La Rioja</p>
+  </div>
+
+<script>
+// Obtener la pelicula desde la URL
+const params = new URLSearchParams(window.location.search);
+const pelicula = params.get("pelicula");
+
+
+if (pelicula) {
+  document.getElementById("titulo-pelicula").textContent = `Comprar Entrada - ${pelicula}`;
+}
+
+const precio=parseInt(params.get("precio"))||0;
+document.getElementById("precio-unitario").textContent=`precio $${precio}`;
+
+const inputCantidad= document.getElementById("cantidad");
+const montoFinal= document.getElementById("monto-final");
+
+inputCantidad.addEventListener("input",()=>{
+  const cantidad=parseInt(inputCantidad.value)||0;
+  const total=cantidad*precio;
+  montoFinal.textContent="Monto final $" + total;
+});
+
+// URL de Apps Script
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6Eo_f5lxBmn9hbZg5iMsnHXSBnonWZYJAZt5zEdhyijHYdf5G60pQ5--9I2qAn06E/exec";
+
+// Enviar los datos
+document.getElementById("form-compra").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const nombre = document.getElementById("nombres").value;
+  const apellido = document.getElementById("apellidos").value;
+  const correo = document.getElementById("correo").value;
+  const cantidad = parseInt(document.getElementById("cantidad").value)||0;
+  const total=cantidad*precio;
+  
+
+  // Convertir el envio en formato url y entienda app script 
+
+  const data = new URLSearchParams();
+  data.append("fecha",new Date().toLocaleString());
+  data.append("nombres", nombre);
+  data.append("apellidos", apellido);
+  data.append("correo", correo);
+  data.append("cantidad", cantidad);
+  data.append("pelicula", pelicula ? pelicula : "No especificada");
+  data.append("precio_unitario",precio);
+  data.append("monto_final",total);
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: data.toString()
+  })
+    .then(response => response.text())
+    .then(() => {
+    })
+    .catch(error => {
+      alert(`Gracias ${nombre} ${apellido}, su entrada para "${pelicula}" llegará al correo ${correo}`);
+    window.location.href = "index.html";
+    });
+});
+</script>
+
+</body>
+</html>
